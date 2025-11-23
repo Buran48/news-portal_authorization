@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from .models import Post
 from .filters import PostFilter
 from .forms import PostForm
+from django.utils import timezone
 
 
 class NewsList(ListView):
@@ -61,8 +62,19 @@ class NewsCreate(PermissionRequiredMixin, LoginRequiredMixin, CreateView):
     template_name = 'post_edit.html'
 
     def form_valid(self, form):
+        user = self.request.user
+        today = timezone.now().date()
+        posts_today = Post.objects.filter(author__user=user, post_type='NW', created_at__date=today).count()
+
+        if posts_today >= 3:
+            form.add_error(None, 'нельзя публиковать более 3 новостей в сутки')
+            return self.form_invalid(form)
+
         post = form.save(commit=False)
         post.post_type = 'NW'
+        post.save()
+        form.save_m2m()
+
         return super().form_valid(form)
 
 
@@ -75,6 +87,9 @@ class ArticleCreate(PermissionRequiredMixin, LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         post = form.save(commit=False)
         post.post_type = 'AR'
+        post.save()
+        form.save_m2m()
+
         return super().form_valid(form)
 
 
@@ -117,3 +132,22 @@ class NewsSearch(ListView):
         context = super().get_context_data(**kwargs)
         context['filterset'] = self.filterset
         return context
+
+
+from django.shortcuts import redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from .models import Category, CategorySubscriber
+
+
+@login_required
+def subscribe(request, category_id):
+    category = get_object_or_404(Category, id=category_id)
+    CategorySubscriber.objects.get_or_create(category=category, user=request.user)
+    return redirect('news_list')
+
+
+@login_required
+def unsubscribe(request, category_id):
+    category = get_object_or_404(Category, id=category_id)
+    CategorySubscriber.objects.filter(category=category, user=request.user).delete()
+    return redirect('news_list')

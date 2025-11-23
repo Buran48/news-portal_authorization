@@ -35,6 +35,7 @@
                 <td>автор</td>
                 <td>рейтинг</td>
                 <td>действия</td>
+                <td>подписка</td>
             </tr>
 
             {% for post in posts %}
@@ -62,6 +63,11 @@
                         <a href="/articles/{{ post.id }}/edit/">изменить статью</a>
                         <a href="/articles/{{ post.id }}/delete/">удалить статью</a>
                     {% endif %}
+                </td>
+                <td>
+                    {% for category in post.categories.all %}
+                        <a href="/news/category/{{ category.id }}/subscribe/">подписаться на {{ category.name }}</a><br>
+                    {% endfor %}
                 </td>
             </tr>
             {% endfor %}

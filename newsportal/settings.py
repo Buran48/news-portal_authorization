@@ -38,11 +38,13 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
 
-    'news',
+    'news.apps.NewsConfig',
     'accounts',
     'django_filters',
 
     'protect',
+
+    'django_apscheduler',
 ]
 
 MIDDLEWARE = [
@@ -111,7 +113,7 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = '/accounts/login/'
-LOGIN_REDIRECT_URL = '/'
+LOGIN_REDIRECT_URL = '/news/'
 
 SITE_ID = 1
 
@@ -119,7 +121,21 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
-ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 ACCOUNT_FORMS = {'signup': 'accounts.forms.BasicSignupForm'}
 ACCOUNT_LOGOUT_REDIRECT_URL = '/news/'
 ACCOUNT_LOGOUT_ON_GET = True
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 1
+ACCOUNT_EMAIL_SUBJECT_PREFIX = '[News Portal] '
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'http'
+
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'newsporta1700@gmail.com'
+EMAIL_HOST_PASSWORD = 'zikl xhut jrzz zkdh'
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = 'newsporta1700@gmail.com'
+
+APSCHEDULER_DATETIME_FORMAT = "N j, Y, f:s a"
+APSCHEDULER_RUN_NOW_TIMEOUT = 25
